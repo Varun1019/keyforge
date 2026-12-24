@@ -4,9 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KeyForge — Adaptive Touch-Typing &amp; Coding Exam Trainer</title>
+<meta name="description" content="KeyForge: touch-typing and coding exam trainer for words, C and Arduino.">
+<meta name="theme-color" content="#262a36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    KEYFORGE DESIGN SYSTEM — 5 HIGH-PERSONALITY THEMES & TOKENS
@@ -2558,6 +2564,69 @@ details.clean-fold[open] > summary { color: var(--text); margin-bottom: 12px; }
   background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
   font-size: 13px;
+}
+
+/* Phone layout */
+@media (max-width: 820px) {
+  .app { padding: 8px 10px; }
+  .topbar { border-radius: 16px; gap: 8px; padding: 8px 10px; }
+  .nav-tabs { order: 3; width: 100%; }
+  .nav-tab { flex: 1; justify-content: center; }
+  .mode-strip { gap: 6px; }
+  #modePills { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  #modePills .pill { flex: none; }
+  .mode-slider { display: none; }
+  #modePills .pill.active { background: var(--accent-soft); border-color: var(--accent); }
+  .hud-row, .hud-metrics { flex-wrap: wrap; }
+  .hud-metrics { gap: 6px 14px; }
+  .wpm-spark-wrap > :not(.hud-stat) { display: none; }
+}
+@media (pointer: coarse) {
+  #arenaHintBar { display: none; }
+}
+@media (pointer: coarse) and (max-width: 820px) {
+  #kbdPanel { display: none; }
+}
+
+/* ===== Keycap redesign ===== */
+:root { --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; --font-sans: "IBM Plex Sans", system-ui, sans-serif; }
+[data-theme="cyber"], [data-theme="obsidian"] {
+  --bg: #262a36; --bg-elev: #2d3240; --bg-elev-solid: #2d3240; --bg-card: #343a4a; --bg-hover: #40475a;
+  --border: #3b4152; --border-strong: #545c72; --specular: transparent;
+  --text: #ece9e1; --text-dim: #b2b6c4; --text-muted: #767d92;
+  --accent: #f5b942; --accent-2: #f5b942; --accent-soft: rgba(245,185,66,.14); --accent-text: #2a1e03;
+  --caret: #f5b942; --correct: #ece9e1; --error: #ff7a70; --error-bg: rgba(255,122,112,.18);
+  --kbd-bg: #222632; --kbd-plate: #1f222d; --key-top: #394052; --key-top-hi: #434b60; --key-skirt: #171a22; --key-text: #ece9e1;
+  --shadow-card: none;
+}
+.ambient-bg { display: none; }
+.app { max-width: 1120px; gap: 16px; }
+.topbar, .nav-tabs, .mode-strip, .arena-card, .kbd-panel { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar { border-radius: 0; border-bottom-color: var(--border); padding: 4px 0 8px; }
+.brand-name { font-size: 18px; }
+.pill-slider { display: none; }
+.nav-tabs { gap: 6px; padding: 0; }
+.nav-tab { border-radius: 0; border-bottom: 2px solid transparent; }
+.nav-tab.active { background: transparent; box-shadow: none; border-bottom-color: var(--accent); }
+.mode-strip .pill { border-radius: 7px; }
+.mode-strip .pill.active, #modePills .pill.active {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 55%, #000); transform: translateY(-2px);
+}
+.mode-strip { padding-bottom: 4px; }
+.arena-card { padding-left: 4px; padding-right: 4px; }
+.arena-card:focus-within { border-color: transparent; }
+.hud-val { font-size: 30px; color: var(--text); }
+#hudWpm { color: var(--accent); }
+.hud-lbl { text-transform: none; letter-spacing: 0; font-size: 13px; }
+body:not(.cinema-mode) .typing-viewport:not(.code-view) { height: calc(var(--type-font-size) * 1.62 * 3 + 12px); mask-image: none; -webkit-mask-image: none; }
+.kbd-panel { border-top-color: var(--border); border-radius: 0; }
+#layer-hands { opacity: .45; }
+@media (max-width: 820px) {
+  .topbar { padding: 4px 0 6px; border-radius: 0; }
+  #modePills { padding: 3px 0 5px; }
+  .hud-val { font-size: 22px; }
+  .hud-metrics { gap: 6px 10px; }
 }
 </style>
 </head>
@@ -7246,6 +7315,28 @@ function init() {
 }
 
 window.addEventListener("DOMContentLoaded", init);
+
+/* Phone keyboards (Gboard etc.) send text through input events, not keydown */
+(() => {
+  let last = " ";
+  const reset = () => { elInput.value = last = " "; elInput.setSelectionRange(1, 1); };
+  elInput.addEventListener("focus", reset);
+  elInput.addEventListener("beforeinput", e => { const n = elInput.value.length; if (!e.isComposing && elInput.selectionStart !== n) elInput.setSelectionRange(n, n); });
+  elInput.addEventListener("input", e => {
+    const v = elInput.value;
+    let i = 0;
+    while (i < v.length && i < last.length && v[i] === last[i]) i++;
+    const removed = last.length - i, added = v.slice(i);
+    last = v;
+    if (document.querySelector(".modal-backdrop.open") || document.getElementById("scorecard").classList.contains("active")) return reset();
+    for (let k = 0; k < removed; k++) handleBackspace(false);
+    for (const ch of added) handlePrintable(ch);
+    if (!e.isComposing && (!v || /\s$/.test(v) || v.length > 40)) reset();
+  });
+})();
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
